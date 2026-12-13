@@ -36,7 +36,11 @@
     </fieldset>
     <label>กลุ่มเป้าหมาย<input name="audience"></label>
     <label>วัตถุประสงค์ (ต่อจากคำว่า "เพื่อ")<textarea name="objective" rows="2"></textarea></label>
+    <label>รายละเอียดกิจกรรม (พิมพ์สั้นๆ ให้ AI ใช้: สอนเรื่องอะไร บรรยากาศ ผลที่ได้)<textarea name="details" rows="3"></textarea></label>
     <button type="button" id="draft">ร่างเนื้อข่าว</button>
+    <button type="button" id="prompt">ก๊อปคำสั่งให้ AI</button>
+    <p class="hint" id="promptStatus" role="status">วางใน Claude, ChatGPT หรือ Gemini แบบฟรีได้ ชื่อคนและรายละเอียดในคำสั่งจะถูกส่งไปที่บริการนั้น อ่านคำตอบก่อนใช้</p>
+    <textarea id="promptText" rows="6" hidden readonly></textarea>
     <label>เนื้อข่าว (ขึ้นบรรทัดใหม่ = ย่อหน้าใหม่)<textarea name="body" rows="9"></textarea></label>
   </form>
   <div id="drop">

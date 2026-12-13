@@ -3,7 +3,7 @@
   const NL = window.NL;
   const $ = id => document.getElementById(id);
   const form = $('form'), canvas = $('page'), ctx = canvas.getContext('2d');
-  const FIELDS = ['number', 'dateFrom', 'dateTo', 'title', 'place', 'director', 'chair', 'audience', 'objective', 'body'];
+  const FIELDS = ['number', 'dateFrom', 'dateTo', 'title', 'place', 'director', 'chair', 'audience', 'objective', 'details', 'body'];
   const KEPT = ['director', 'chair', 'place', 'audience'];
 
   const images = new Map();
@@ -175,6 +175,21 @@
     lastDraft = NL.draftBody(readIssue());
     form.elements.body.value = lastDraft;
     changed();
+  };
+
+  $('prompt').onclick = async () => {
+    const text = NL.buildPrompt(readIssue());
+    const box = $('promptText');
+    try {
+      await navigator.clipboard.writeText(text);
+      box.hidden = true;
+      $('promptStatus').textContent = 'ก๊อปแล้ว วางในแชต AI แล้วนำคำตอบมาวางทับในช่องเนื้อข่าว';
+    } catch {
+      box.value = text;
+      box.hidden = false;
+      box.select();
+      $('promptStatus').textContent = 'ก๊อปอัตโนมัติไม่ได้ กด Ctrl+C เพื่อก๊อปข้อความด้านล่าง';
+    }
   };
 
   $('files').onchange = event => { addFiles(event.target.files); event.target.value = ''; };

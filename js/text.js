@@ -56,6 +56,31 @@
     return (issue.title || '').trim() ? draftBody(issue) : '';
   }
 
-  Object.assign(NL, { formatThaiRange, draftBody, nextBody });
-  if (typeof module !== 'undefined') module.exports = { formatThaiRange, draftBody, nextBody };
+  // Text the user pastes into a chat AI of their choice; the answer goes back into the body field.
+  function buildPrompt(issue) {
+    const get = k => (issue[k] || '').trim();
+    const speakers = (issue.speakers || []).filter(s => (s.name || '').trim())
+      .map(s => (s.subject || '').trim() ? `${s.name.trim()} (${s.subject.trim()})` : s.name.trim());
+    const facts = [
+      ['วันที่', formatThaiRange(issue.dateFrom, issue.dateTo)], ['ชื่อกิจกรรม', get('title')], ['สถานที่', get('place')],
+      ['ผู้อำนวยการ', get('director')], ['ประธานในพิธี', get('chair')], ['วิทยากร', speakers.join(', ')],
+      ['กลุ่มเป้าหมาย', get('audience')], ['วัตถุประสงค์', get('objective')], ['รายละเอียดกิจกรรม', get('details')],
+    ].filter(([, value]) => value).map(([label, value]) => `- ${label}: ${value}`);
+    return [
+      `เขียนเนื้อข่าวสำหรับจดหมายข่าวประชาสัมพันธ์ของ${SCHOOL} จากข้อมูลด้านล่าง`,
+      '',
+      'ข้อกำหนด',
+      '- ภาษาเขียนเชิงวิชาการแบบจดหมายข่าวโรงเรียน กระชับ อ่านเป็นธรรมชาติ เหมือนครูเป็นผู้เขียน',
+      '- ห้ามแต่งชื่อคน ตัวเลข รางวัล คำพูด หรือเหตุการณ์ที่ไม่มีในข้อมูล',
+      '- ไม่ใช้คำฟุ่มเฟือยหรือสำนวนซ้ำๆ เช่น "จุดประกายแรงบันดาลใจ" "อย่างเข้มข้น" "อย่างดียิ่ง"',
+      '- 2 ย่อหน้า รวมประมาณ 500-800 ตัวอักษร ย่อหน้าแรกเรื่องใคร ทำอะไร เมื่อไร ที่ไหน ย่อหน้าสองเรื่องเนื้อหาและประโยชน์ที่ผู้เรียนได้รับ',
+      '- ตอบเฉพาะเนื้อข่าว ข้อความล้วน ไม่มีหัวข้อ ไม่มีสัญลักษณ์จัดรูปแบบ',
+      '',
+      'ข้อมูล',
+      ...facts,
+    ].join('\n');
+  }
+
+  Object.assign(NL, { formatThaiRange, draftBody, nextBody, buildPrompt });
+  if (typeof module !== 'undefined') module.exports = { formatThaiRange, draftBody, nextBody, buildPrompt };
 })(typeof window !== 'undefined' ? window : globalThis);
