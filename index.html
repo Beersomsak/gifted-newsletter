@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทำจดหมายข่าว Gifted KC</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="panel">
+  <h1>ทำจดหมายข่าว</h1>
+  <div class="bar">
+    <button type="button" id="new">ฉบับใหม่</button>
+    <button type="button" id="save">บันทึกฉบับ</button>
+    <select id="saved" aria-label="ฉบับที่บันทึกไว้"></select>
+  </div>
+  <div class="bar">
+    <button type="button" id="export">สำรอง .json</button>
+    <label class="button">เปิดไฟล์สำรอง<input type="file" id="import" accept=".json" hidden></label>
+  </div>
+  <form id="form" autocomplete="off">
+    <label>ฉบับที่<input name="number" placeholder="8/2569"></label>
+    <div class="row">
+      <label>วันที่เริ่ม<input type="date" name="dateFrom"></label>
+      <label>วันที่สิ้นสุด<input type="date" name="dateTo"></label>
+    </div>
+    <label>ชื่อกิจกรรม (หัวเรื่อง)<textarea name="title" rows="2"></textarea></label>
+    <label>สถานที่<input name="place"></label>
+    <label>ผู้อำนวยการ<input name="director"></label>
+    <label>ประธานในพิธี<input name="chair"></label>
+    <fieldset>
+      <legend>วิทยากร</legend>
+      <div id="speakers"></div>
+      <button type="button" id="addSpeaker">+ เพิ่มวิทยากร</button>
+    </fieldset>
+    <label>กลุ่มเป้าหมาย<input name="audience"></label>
+    <label>วัตถุประสงค์ (ต่อจากคำว่า "เพื่อ")<textarea name="objective" rows="2"></textarea></label>
+    <button type="button" id="draft">ร่างเนื้อข่าว</button>
+    <label>เนื้อข่าว (ขึ้นบรรทัดใหม่ = ย่อหน้าใหม่)<textarea name="body" rows="9"></textarea></label>
+  </form>
+  <div id="drop">
+    <p>ลากรูปมาวาง (9-12 รูป) หรือ <label class="button">เลือกรูป<input type="file" id="files" accept="image/*" multiple hidden></label></p>
+    <ol id="thumbs"></ol>
+  </div>
+</section>
+<section class="preview">
+  <div class="bar">
+    <button type="button" id="png" class="primary">ดาวน์โหลด PNG</button>
+    <button type="button" id="pdf">พิมพ์ PDF</button>
+  </div>
+  <ul id="messages" role="status"></ul>
+  <canvas id="page" width="2828" height="4000"></canvas>
+</section>
+</main>
+<img id="printImage" alt="">
+<script src="js/template.js"></script>
+<script src="js/text.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/store.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
