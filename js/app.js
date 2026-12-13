@@ -19,6 +19,7 @@
   function showMessages() {
     const list = [...errors];
     if (layoutWarnings.includes('title')) list.push('หัวเรื่องยาวเกิน 4 บรรทัด ส่วนที่เกินถูกตัดออก');
+    if (layoutWarnings.includes('small-photos')) list.push('เนื้อข่าวยาว ทำให้รูปเล็กลงมาก ควรย่อข้อความให้สั้นลง');
     if (layoutWarnings.includes('overflow')) list.push('เนื้อข่าวยาวเกินพื้นที่ ส่วนท้ายถูกตัดออก ย่อข้อความหรือลดจำนวนรูป');
     if (photos.length < NL.MIN_PHOTOS) {
       list.push(`ใส่รูป ${NL.MIN_PHOTOS}-${NL.MAX_PHOTOS} รูป (ตอนนี้ ${photos.length}) จึงจะดาวน์โหลดได้`);
@@ -141,8 +142,10 @@
     if (next !== null) form.elements.body.value = lastDraft = next;
   }
 
-  function changed() {
-    fillBody();
+  // Typing or clearing the body itself never brings the draft back, so a pasted
+  // answer cannot end up appended to it; other fields keep an untouched draft current.
+  function changed(event) {
+    if (!event || event.target !== form.elements.body) fillBody();
     clearTimeout(timer);
     timer = setTimeout(() => { render(); saveDraft(); }, 150);
   }

@@ -3,7 +3,7 @@
   const NL = root.NL = root.NL || {};
   const words = new Intl.Segmenter('th', { granularity: 'word' });
   const graphemes = new Intl.Segmenter('th', { granularity: 'grapheme' });
-  const MIN_PHOTOS = 9, MAX_PHOTOS = 12, BOTTOM = 1780, GAP_X = 8, GAP_Y = 18, MIN_CELL = 120, ASPECT = 227 / 335, MAX_ASPECT = 0.9;
+  const MIN_PHOTOS = 9, MAX_PHOTOS = 12, BOTTOM = 1780, GAP_X = 8, GAP_Y = 18, MIN_CELL = 120, ASPECT = 227 / 335, MAX_ASPECT = 0.9, SMALL_CELL = 200;
 
   function tokens(text) {
     const out = [];
@@ -84,6 +84,7 @@
     const galleryTitleY = bodyEnd + 40;
     const top = galleryTitleY + 24;
     const cells = gridLayout(count, { x: 28, y: top, w: 1358, h: BOTTOM - top });
+    if (cells.length && cells[0].h < SMALL_CELL) warnings.push('small-photos');
     return { heading, body: { lines, size, lineHeight, y: bodyY }, galleryTitleY, cells, warnings };
   }
 

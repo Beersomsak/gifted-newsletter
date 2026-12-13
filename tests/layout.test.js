@@ -73,3 +73,12 @@ test('cells grow to use the page, without getting taller than 0.9 of their width
     assert.ok(last.h / last.w <= 0.9001, 'n=' + n);
   }
 });
+
+test('warns when a long body squeezes the photos', () => {
+  const at = (s, z) => [...s].length * z * 0.45;
+  const photos = new Array(12).fill({});
+  assert.ok(!planPage({ title: 't', body: 'ก'.repeat(800), photos }, at).warnings.includes('small-photos'));
+  const long = planPage({ title: 't', body: 'ก'.repeat(3500), photos }, at);
+  assert.ok(long.cells[0].h < 200);
+  assert.ok(long.warnings.includes('small-photos'));
+});
