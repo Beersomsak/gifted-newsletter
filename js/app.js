@@ -24,6 +24,8 @@
     if (photos.length < NL.MIN_PHOTOS) {
       list.push(`ใส่รูป ${NL.MIN_PHOTOS}-${NL.MAX_PHOTOS} รูป (ตอนนี้ ${photos.length}) จึงจะดาวน์โหลดได้`);
     }
+    const dates = NL.dateProblem(form.elements.dateFrom.value, form.elements.dateTo.value);
+    if (dates) list.push(dates);
     const pairs = NL.findDuplicates(photos);
     if (pairs.length) list.push('รูปคล้ายกัน: ' + pairs.map(([i, j]) => `รูปที่ ${i + 1} กับ ${j + 1}`).join(', '));
     $('messages').replaceChildren(...list.map(text => el('li', { textContent: text })));
@@ -87,7 +89,7 @@
       if (duplicates.has(i)) item.append(el('span', { textContent: 'รูปคล้ายกัน' }));
       const button = (text, label, disabled, action) => {
         const b = el('button', { type: 'button', textContent: text, title: label, disabled });
-        b.onclick = () => { action(); drawThumbs(); changed(); };
+        b.onclick = () => queue(() => { action(); drawThumbs(); changed(); });
         item.append(b);
       };
       const swap = j => { [photos[i], photos[j]] = [photos[j], photos[i]]; };
@@ -197,8 +199,11 @@
 
   $('files').onchange = event => { addFiles(event.target.files); event.target.value = ''; };
   const drop = $('drop');
+  // Stop the browser from opening a dropped photo, but leave text drops into fields alone.
   for (const type of ['dragover', 'drop']) {
-    document.addEventListener(type, event => event.preventDefault());
+    document.addEventListener(type, event => {
+      if (event.dataTransfer && [...event.dataTransfer.types].includes('Files')) event.preventDefault();
+    });
   }
   drop.ondragover = () => drop.classList.add('over');
   drop.ondragleave = () => drop.classList.remove('over');
@@ -264,37 +269,89 @@
     });
   };
 
-  function enoughPhotos() {
-    if (photos.length >= NL.MIN_PHOTOS) return true;
-    alert(`ใส่รูปอย่างน้อย ${NL.MIN_PHOTOS} รูปก่อน (ตอนนี้ ${photos.length})`);
-    return false;
+  function readyToExport() {
+    if (photos.length < NL.MIN_PHOTOS) {
+      alert(`ใส่รูปอย่างน้อย ${NL.MIN_PHOTOS} รูปก่อน (ตอนนี้ ${photos.length})`);
+      return false;
+    }
+    if (!form.elements.number.value.trim()) {
+      alert('ใส่เลขฉบับก่อน ไฟล์จะถูกเก็บในคลังตามเลขฉบับ');
+      return false;
+    }
+    return true;
   }
 
-  $('png').onclick = () => queue(async () => {
-    if (!enoughPhotos()) return;
+  const toBlob = (type, quality) => new Promise((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('สร้างไฟล์ไม่สำเร็จ')), type, quality));
+
+  // Every export makes both files and keeps them in the archive (คลังไฟล์).
+  async function makeFiles() {
     await flush();
-    canvas.toBlob(blob => {
-      if (!blob) return fail('สร้างไฟล์ PNG ไม่สำเร็จ');
-      const url = URL.createObjectURL(blob);
-      download(url, fileName('png'));
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    }, 'image/png');
+    const png = await toBlob('image/png');
+    const jpeg = new Uint8Array(await (await toBlob('image/jpeg', 0.92)).arrayBuffer());
+    const pdf = new Blob([NL.buildPdf(jpeg, canvas.width, canvas.height)], { type: 'application/pdf' });
+    const issue = readIssue();
+    const entry = { number: issue.number.trim(), title: issue.title.trim(), savedAt: Date.now(), png, pdf };
+    try {
+      await NL.saveFiles(entry);
+      await refreshFiles();
+    } catch (error) { fail(error, 'เก็บไฟล์ในคลังไม่สำเร็จ: '); }
+    return entry;
+  }
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    download(url, name);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  const archiveName = (number, ext) => `จดหมายข่าว-${number.replace(/[\\/:*?"<>|]/g, '-')}.${ext}`;
+
+  $('png').onclick = () => queue(async () => {
+    if (!readyToExport()) return;
+    const entry = await makeFiles();
+    downloadBlob(entry.png, archiveName(entry.number, 'png'));
   });
 
   $('pdf').onclick = () => queue(async () => {
-    if (!enoughPhotos()) return;
-    await flush();
-    const image = $('printImage');
-    image.src = canvas.toDataURL('image/png');
-    await image.decode();
-    window.print();
+    if (!readyToExport()) return;
+    const entry = await makeFiles();
+    downloadBlob(entry.pdf, archiveName(entry.number, 'pdf'));
   });
+
+  const sizeOf = blob => `${(blob.size / 1048576).toFixed(1)} MB`;
+  async function refreshFiles() {
+    const entries = await NL.listFiles();
+    entries.sort((a, b) => b.savedAt - a.savedAt);
+    $('files-empty').hidden = entries.length > 0;
+    $('archive').replaceChildren(...entries.map(entry => {
+      const item = el('li');
+      const when = new Date(entry.savedAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+      item.append(el('strong', { textContent: `ฉบับที่ ${entry.number}` }),
+        el('span', { textContent: `${entry.title || '(ไม่มีหัวเรื่อง)'} · ${when}` }));
+      const button = (text, action) => {
+        const b = el('button', { type: 'button', textContent: text });
+        b.onclick = action;
+        item.append(b);
+      };
+      button(`PNG ${sizeOf(entry.png)}`, () => downloadBlob(entry.png, archiveName(entry.number, 'png')));
+      button(`PDF ${sizeOf(entry.pdf)}`, () => downloadBlob(entry.pdf, archiveName(entry.number, 'pdf')));
+      button('ลบ', () => queue(async () => {
+        if (!confirm(`ลบไฟล์ฉบับที่ ${entry.number} ออกจากคลัง? ลบแล้วกู้คืนไม่ได้`)) return;
+        await NL.deleteFiles(entry.number);
+        await refreshFiles();
+      }));
+      return item;
+    }));
+  }
 
   queue(async () => {
     let draft;
     try {
       draft = await NL.loadDraft();
       await refreshSaved();
+      await refreshFiles();
+      // Ask the browser not to clear stored issues and files when disk space runs low.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (error) { fail(error, 'เปิดข้อมูลที่บันทึกไว้ไม่ได้: '); }
     currentNumber = (draft && draft.currentNumber) || '';
     await show((draft && draft.issue) || {});

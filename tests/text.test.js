@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { formatThaiRange, draftBody, nextBody, buildPrompt } = require('../js/text.js');
+const { formatThaiRange, draftBody, nextBody, buildPrompt, dateProblem } = require('../js/text.js');
 
 test('formats Thai date ranges', () => {
   assert.equal(formatThaiRange('2026-08-08', '2026-08-09'), '8 - 9 สิงหาคม 2569');
@@ -40,4 +40,10 @@ test('the AI prompt carries the facts and the writing rules', () => {
 test('the AI prompt leaves out empty fields', () => {
   const prompt = buildPrompt({ title: 'x', speakers: [{ name: ' ', subject: '' }] });
   assert.doesNotMatch(prompt, /undefined|วิทยากร:|สถานที่:|รายละเอียดกิจกรรม:|วันที่:/);
+});
+
+test('flags an end date before the start date', () => {
+  assert.equal(dateProblem('2026-08-09', '2026-08-08'), 'วันที่สิ้นสุดอยู่ก่อนวันที่เริ่ม');
+  assert.equal(dateProblem('2026-08-08', '2026-08-09'), '');
+  assert.equal(dateProblem('2026-08-08', ''), '');
 });

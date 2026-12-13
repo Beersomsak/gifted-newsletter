@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ทำจดหมายข่าว Gifted KC</title>
-<link rel="stylesheet" href="style.css">
+<title>ระบบทำจดหมายข่าวห้องเรียนพิเศษวิทยาศาสตร์ คณิตศาสตร์ โรงเรียนกุดชุมวิทยาคม</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main>
 <section class="panel">
-  <h1>ทำจดหมายข่าว</h1>
+  <header class="brand">
+    <img src="assets/logo.png" alt="ตราโรงเรียนกุดชุมวิทยาคม" width="64" height="72">
+    <h1>ระบบทำจดหมายข่าว<br><small>ห้องเรียนพิเศษวิทยาศาสตร์ คณิตศาสตร์ โรงเรียนกุดชุมวิทยาคม</small></h1>
+  </header>
   <div class="bar">
     <button type="button" id="new">ฉบับใหม่</button>
     <button type="button" id="save">บันทึกฉบับ</button>
@@ -51,19 +55,25 @@
 <section class="preview">
   <div class="bar">
     <button type="button" id="png" class="primary">ดาวน์โหลด PNG</button>
-    <button type="button" id="pdf">พิมพ์ PDF</button>
+    <button type="button" id="pdf" class="primary">ดาวน์โหลด PDF</button>
   </div>
   <ul id="messages" role="status"></ul>
+  <details class="files" open>
+    <summary>คลังไฟล์ที่ทำเสร็จ (PNG และ PDF)</summary>
+    <p class="hint">กดดาวน์โหลดแล้ว ไฟล์ทั้ง PNG และ PDF จะถูกเก็บที่นี่ทุกครั้ง ทำซ้ำเลขฉบับเดิมจะแทนไฟล์เก่า เก็บใน browser ของเครื่องนี้</p>
+    <p class="hint" id="files-empty">ยังไม่มีไฟล์</p>
+    <ul id="archive"></ul>
+  </details>
   <canvas id="page" width="2828" height="4000"></canvas>
 </section>
 </main>
-<img id="printImage" alt="">
-<script src="js/template.js"></script>
-<script src="js/text.js"></script>
-<script src="js/layout.js"></script>
-<script src="js/photos.js"></script>
-<script src="js/store.js"></script>
-<script src="js/render.js"></script>
-<script src="js/app.js"></script>
+<script src="js/template.js?v=4"></script>
+<script src="js/text.js?v=4"></script>
+<script src="js/layout.js?v=4"></script>
+<script src="js/photos.js?v=4"></script>
+<script src="js/store.js?v=4"></script>
+<script src="js/pdf.js?v=4"></script>
+<script src="js/render.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

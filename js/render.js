@@ -1,7 +1,8 @@
 (function (root) {
   'use strict';
   const NL = root.NL = root.NL || {};
-  const FONT = '"Leelawadee UI", sans-serif';
+  // Leelawadee UI on Windows; the others are the Thai system fonts of macOS, iOS and Android.
+  const FONT = '"Leelawadee UI", "Leelawadee", "Thonburi", "Sukhumvit Set", "Noto Sans Thai", sans-serif';
   const TEAL = '#0f6b5f', MAROON = '#9e3d3b', YELLOW = '#fbb300';
   const WIDTH = 1414, HEIGHT = 2000, SCALE = 2;
 

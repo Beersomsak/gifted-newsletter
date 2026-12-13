@@ -81,6 +81,8 @@
     ].join('\n');
   }
 
-  Object.assign(NL, { formatThaiRange, draftBody, nextBody, buildPrompt });
-  if (typeof module !== 'undefined') module.exports = { formatThaiRange, draftBody, nextBody, buildPrompt };
+  const dateProblem = (from, to) => from && to && to < from ? 'วันที่สิ้นสุดอยู่ก่อนวันที่เริ่ม' : '';
+
+  Object.assign(NL, { formatThaiRange, draftBody, nextBody, buildPrompt, dateProblem });
+  if (typeof module !== 'undefined') module.exports = { formatThaiRange, draftBody, nextBody, buildPrompt, dateProblem };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -25,10 +25,13 @@
   let opening;
   function open() {
     opening = opening || new Promise((resolve, reject) => {
-      const request = indexedDB.open('newsletter-maker', 1);
+      const request = indexedDB.open('newsletter-maker', 2);
       request.onupgradeneeded = () => {
-        request.result.createObjectStore('issues', { keyPath: 'number' });
-        request.result.createObjectStore('draft');
+        const db = request.result;
+        if (!db.objectStoreNames.contains('issues')) db.createObjectStore('issues', { keyPath: 'number' });
+        if (!db.objectStoreNames.contains('draft')) db.createObjectStore('draft');
+        // Finished PNG and PDF files, one entry per issue number.
+        if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'number' });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -53,6 +56,9 @@
     listIssues: () => run('issues', 'readonly', s => s.getAllKeys()),
     saveDraft: draft => run('draft', 'readwrite', s => s.put(draft, DRAFT)),
     loadDraft: () => run('draft', 'readonly', s => s.get(DRAFT)),
+    saveFiles: entry => run('files', 'readwrite', s => s.put(entry)),
+    listFiles: () => run('files', 'readonly', s => s.getAll()),
+    deleteFiles: number => run('files', 'readwrite', s => s.delete(number)),
   });
   if (typeof module !== 'undefined') module.exports = { toBackup, fromBackup, nextNumber };
 })(typeof window !== 'undefined' ? window : globalThis);
