@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font: 15px/1.45 "Leelawadee UI", sans-serif; background: #f4f1ee; color: #222; }
 main { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; height: 100vh; }
 .panel, .preview { overflow: auto; padding: 16px; }
